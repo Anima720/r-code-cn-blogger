@@ -94,12 +94,7 @@ F
 推荐：
 
 ```r
-corr_pearson <- cor(
-  df,
-  method = "pearson",
-  use = "pairwise.complete.obs"
-)
-
+corr_pearson <- cor(df, method = "pearson", use = "pairwise.complete.obs")
 corr_pearson
 ```
 
@@ -111,13 +106,15 @@ corr_pearson <- cor(df, method = "pearson"); corr_pearson
 
 ---
 
-### 长函数拆行
+### 什么时候拆行
+
+一行放得下（约 80 个字符以内）的调用就写在一行，不要把 `nrow(df)` 这类短调用拆成三行，那只会把脚本拉长、不会更清楚。参数多、需要逐个加行尾注释时才拆：
 
 ```r
 model <- randomForest::randomForest(
   CFSI ~ .,
   data = analysis_df,
-  ntree = 1000,
+  ntree = 1000,       # 沿用原分析设置
   importance = TRUE
 )
 ```
@@ -243,6 +240,8 @@ str(df[c("SOC", "TN", "pH")])
 
 不要为了“健壮”自动把所有字符列强制转成 numeric，因为这可能悄悄产生 NA。
 
+哪些检查必须留在脚本里、哪些应该在对话里做完再报告，见 `references/delivery-scope.md` 第 2、5 节。
+
 ---
 
 ## 数据转换和标准化：必须说明“为什么”和“改变了什么”
@@ -345,6 +344,15 @@ write.csv(x, "result.csv")
 
 如果用户原代码已有固定输出名，最小改动模式下保持原命名规则。
 
+### 结果从对象里取，不手抄进代码
+
+不要把上一次运行看到的数字抄进代码，例如 `explained <- c(57.08, 62.22, 44.61)`；换了数据，图照样画得出来，但数字已经是错的。也不要用固定行列序号取值，例如 `cor(df)[14, 1:13]`，列顺序一变就会静默取错。从模型对象里提取，用名字取：
+
+```r
+explained <- tail(rf_model$rsq, 1) * 100          # 本次模型的解释率（%）
+cor_with_y <- cor(df[predictor_vars], df[[response_var]])
+```
+
 ---
 
 ## 版本兼容提醒
@@ -369,8 +377,11 @@ write.csv(x, "result.csv")
 | vegan ≥ 2.7 | `adonis()` 停用；不能用 `summary()` 取排序得分 | 用 `adonis2()`；用 `scores(..., display = , scaling = )` 取坐标 |
 | ggplot2 ≥ 3.4 / 4.0 | 线条粗细改用 `linewidth`；`geom_errorbarh()` 弃用；图例放图内要用 `legend.position = "inside"` | 详见 `references/plotting.md` |
 | piecewiseSEM 2.3 | 要求 R ≥ 4.5 | 用户 R 版本较旧时，提醒先升级 R 或安装旧版包 |
+| piecewiseSEM 2.3 | `AIC()` 默认 `AIC.type = "loglik"`，与 2.1 等旧版按 Fisher's C 算的 AIC 数值相差很大 | 写明 `AIC.type`；`"dsep"` 对应旧版算法。只在同一数据、同一算法的模型之间比较 AIC，不要因为哪个数小就选哪个 |
+| igraph ≥ 2.0 | 点号旧函数弃用：`average.path.length()`、`graph.density()`、`shortest.paths()`、`delete.vertices()`、`graph.coreness()`、`centralization.betweenness()` 等 | 用 `mean_distance()`、`edge_density()`、`distances()`、`delete_vertices()`、`coreness()`、`centr_betw()` |
+| dplyr 1.1 / tidyr 1.3 | 帮助页标注：`mutate_at()` 等 `_at/_if/_all` 系列和 `gather()` 已被取代（superseded），`tbl_df()` 已弃用（deprecated） | 新代码用 `across()`、`pivot_longer()`、`as_tibble()`；改旧代码时能跑就不必改 |
 
-这张表只列本 Skill 里用到、且已核实的变化。其他包的版本差异，不确定时让用户运行 `packageVersion("包名")` 核对，不要凭记忆断言。
+这张表只列本 Skill 里用到、且已核实的变化（v4.0 新增的三行在 R 4.5.1、piecewiseSEM 2.3.1、igraph 2.1.4、dplyr 1.1.4、tidyr 1.3.1 上实测）。其他包的版本差异，不确定时让用户运行 `packageVersion("包名")` 核对，不要凭记忆断言。
 
 ---
 

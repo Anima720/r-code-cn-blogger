@@ -65,6 +65,32 @@ sapply(df, function(x) sum(is.infinite(x)))
 
 ---
 
+## 修好报错就停，不要扩写成兼容系统
+
+修复一个报错时，只改导致报错的地方。不要顺手加一层层 `if (packageVersion(...) >= ...)` 分支、多种对象结构的兜底提取或自动降级算法，"以防以后报错"。真的存在版本差异时，告诉用户运行 `packageVersion("包名")` 核对，按用户的版本写一种写法。
+
+---
+
+## 批处理失败要留下原因
+
+循环处理多个变量或多个组时，某一个失败要能看出是哪个变量、哪一步、什么原因：
+
+```r
+fit_one <- function(var) {
+  tryCatch(
+    lm(as.formula(paste(var, "~ Treatment")), data = df),
+    error = function(e) {
+      message("变量 ", var, " 拟合失败：", conditionMessage(e))
+      NULL
+    }
+  )
+}
+```
+
+失败的结果在汇总表里留空（NA）并保留失败原因，不要填成 0、1 或空字符串冒充有效结果，例如取不到 P 值就填 1、取不到误差就填 0。
+
+---
+
 ## 不要用 tryCatch 把真实问题吞掉
 
 除非用户明确在做批处理，否则不要为了“代码不报错”写：

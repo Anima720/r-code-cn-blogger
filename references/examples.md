@@ -6,20 +6,17 @@
 
 ```r
 # 1. 加载包
-# 2. 读取数据
-# 3. 明确因变量和解释变量
-# 4. 检查列名
+# 2. 文件路径与参数（★ 要改的地方集中在这里）
+# 3. 读取数据，检查列名
+# 4. 明确因变量和解释变量
 # 5. 按用户要求进行标准化/预处理
-# 6. 固定随机种子
-# 7. 建随机森林
-# 8. 置换检验
-# 9. 提取变量重要性和 P 值
-# 10. 生成显著性标记
-# 11. 排序与绘图
-# 12. 导出结果
+# 6. 固定随机种子，建随机森林
+# 7. 提取解释率和变量重要性
+# 8. 排序与绘图
+# 9. 导出结果
 ```
 
-但实际代码不必用这 12 个标题逐条占一节。相邻动作可以合并成 5–7 个清楚章节。
+用户要给重要性做显著性检验时，再加置换检验（如 `rfPermute`）和显著性标记；没要求就不加。实际代码不必用这些标题逐条占一节，相邻动作可以合并成 5–7 个清楚章节。
 
 ---
 
@@ -66,26 +63,25 @@ print(model)
 # 一、加载 R 包 -------------------------------------------------------------
 
 # 如未安装，请先取消下一行开头的 #，运行一次即可
-# install.packages(c("readxl", "randomForest", "rfPermute"))
+# install.packages(c("readxl", "randomForest"))
 
 library(readxl)
 library(randomForest)
-library(rfPermute)
 
 
-# 二、读取数据 --------------------------------------------------------------
+# 二、文件路径与分析变量（★ 按自己的数据修改这里） -----------------------
 
-# 运行后选择本次分析的 Excel 文件
-df <- read_excel(file.choose())
-
-# 先确认列名。后面的变量名必须与这里完全一致
-names(df)
-
-
-# 三、准备分析变量 ----------------------------------------------------------
-
+input_file <- "soil_data.xlsx"
 response_var <- "MCR"
 predictor_vars <- c("pH", "SOC", "TN", "DOC")
+
+
+# 三、读取并检查数据 --------------------------------------------------------
+
+df <- read_excel(input_file)
+
+# 先确认列名。上面的变量名必须与这里完全一致
+names(df)
 
 required_vars <- c(response_var, predictor_vars)
 missing_vars <- setdiff(required_vars, names(df))
@@ -107,11 +103,12 @@ analysis_df <- as.data.frame(
 
 # 四、随机森林 --------------------------------------------------------------
 
-# 固定随机种子，保证置换过程可重复
+# 固定随机种子，保证建树过程可重复
 set.seed(123)
 
+# 公式按上面设置的变量生成，即 MCR ~ pH + SOC + TN + DOC；改了变量这里不用动
 rf_model <- randomForest(
-  MCR ~ .,
+  reformulate(predictor_vars, response = response_var),
   data = analysis_df,
   ntree = 1000,
   importance = TRUE
@@ -136,6 +133,46 @@ importance_df
 ```
 
 这个示例强调的是结构和注释方式，不代表所有随机森林都必须使用这些参数。
+
+---
+
+## 把核验写成了永久代码：反例与改法
+
+用户说"要严谨、要可复跑"，AI 写出了这样的开头：
+
+```r
+expected_sha256 <- "0000000000000000000000000000000000000000000000000000000000000000"  # 示意，非真实值
+expected_group_n <- c(cropland = 120, forest = 80, grassland = 60)
+expected_branch <- "KW_DUNN_BH"
+if (toupper(digest::digest(file = input_file, algo = "sha256")) != expected_sha256) stop("源文件已变化")
+if (!identical(as.vector(table(df$group)), unname(expected_group_n))) stop("样本量与预期不符")
+```
+
+问题：这些都是 AI 这一次运行看到的快照。数据补了几个样本，脚本就拒绝运行；"预期走哪个检验分支"更是拿结果去检查结果。它们该是 AI 交付前在对话里核对、在回复里报告的事。
+
+改法：脚本里只留防止静默出错的检查，运行记录据实生成：
+
+```r
+stopifnot(all(c("group", "value") %in% names(df)), is.numeric(df$value))
+table(df$group)    # 打印各组样本量，用户自己看一眼
+```
+
+---
+
+## 把一次性分析写成了通用框架：反例与改法
+
+```r
+run_analysis <- function(data, x_col, y_col, group_col = NULL, method = c("lm", "quad", "auto"),
+                         nbin = 12, q = 0.95, palette = NULL, save = FALSE, out_dir = NULL, ...) {
+  # ……两百行参数检查和分支……
+}
+# 前面的函数不用看，只改下面这一行
+result <- run_analysis(dat, "grazing", "biomass", method = "auto")
+```
+
+问题：用户只做这一组变量，却要维护一个能处理"任意列、任意方法"的函数；出了问题也读不懂。
+
+改法：按分析步骤从上往下直接写，要改的变量放在开头。同一段逻辑真的要对 3 组以上变量重复时，再写一个只做这一件事的短函数。
 
 ---
 
