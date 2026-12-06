@@ -56,5 +56,9 @@ flag("写死的哈希值", at_lines(strings[grepl("^[\"'][0-9A-Fa-f]{32,64}[\"']
 flag("往全局环境写对象 assign()", at_lines(calls[calls$text == "assign", ]))
 flag("eval(parse())", intersect(at_lines(calls[calls$text == "eval", ]), at_lines(calls[calls$text == "parse", ])))
 flag("一行多个语句（分号）", unique(pd$line1[pd$token == "';'"]))
-flag("超过 100 字符的代码行", which(is_code & nchar(lines) > 100))
+# 代码宽度不算行尾注释：鼓励写在行尾的"为什么"不该被当成超长
+code_width <- nchar(sub("\\s+$", "", lines))
+cmt <- pd[pd$token == "COMMENT" & pd$col1 > 1, c("line1", "col1")]
+code_width[cmt$line1] <- nchar(sub("\\s+$", "", substr(lines[cmt$line1], 1, cmt$col1 - 1)))
+flag("超过 100 字符的代码行（不含行尾注释）", which(is_code & code_width > 100))
 if (n_flags == 0) cat("未发现。\n")
