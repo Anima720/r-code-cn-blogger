@@ -85,7 +85,8 @@ writeLines(
 
 ```r
 # 注意：两个表必须是同一批样本；按样本名对齐，而不是假定行顺序相同
-stopifnot(!anyDuplicated(rownames(spe)), !anyDuplicated(rownames(env)))
+stopifnot(!is.null(rownames(spe)), !is.null(rownames(env)),   # 没有样本名就无从对齐
+          !anyDuplicated(rownames(spe)), !anyDuplicated(rownames(env)))
 only_in_spe <- setdiff(rownames(spe), rownames(env))
 only_in_env <- setdiff(rownames(env), rownames(spe))
 if (length(only_in_spe) > 0 || length(only_in_env) > 0) {

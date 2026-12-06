@@ -13,8 +13,8 @@ target <- args[[1]]
 
 # 读入：中文 Windows 上常见 GBK 编码，按 UTF-8 读不通时转码；去掉开头的 BOM
 lines <- readLines(target, encoding = "UTF-8", warn = FALSE)
-if (!all(validUTF8(lines))) lines <- iconv(lines, from = "GB18030", to = "UTF-8")
-if (length(lines)) lines[1] <- sub("^﻿", "", lines[1])
+if (!all(validUTF8(lines))) lines <- iconv(lines, from = "GB18030", to = "UTF-8", sub = "?")
+if (length(lines)) lines[1] <- sub("^\ufeff", "", lines[1])
 
 # 有效代码行：去掉空行和整行注释（行尾注释的代码行照常计数）
 is_code <- !grepl("^\\s*(#|$)", lines)
