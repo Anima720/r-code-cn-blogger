@@ -85,7 +85,7 @@ writeLines(
 
 ```r
 # 注意：两个表必须是同一批样本；按样本名对齐，而不是假定行顺序相同
-stopifnot(!is.null(rownames(spe)), !is.null(rownames(env)),   # 没有样本名就无从对齐
+stopifnot(!is.null(rownames(spe)), !is.null(rownames(env)), nrow(spe) > 0,   # 没有样本名或空表就无从对齐
           !anyDuplicated(rownames(spe)), !anyDuplicated(rownames(env)))
 only_in_spe <- setdiff(rownames(spe), rownames(env))
 only_in_env <- setdiff(rownames(env), rownames(spe))
@@ -125,11 +125,11 @@ env <- env[rownames(spe), , drop = FALSE]   # 按群落表的样本顺序排列�
 能运行 R 时，交付前对生成或修改后的脚本跑一遍体检：
 
 ```
-Rscript <本 Skill 目录>/scripts/check_script.R <要检查的脚本>
+Rscript "<本 Skill 目录>/scripts/check_script.R" "<要检查的脚本>"
 ```
 
-两个路径都写完整：体检脚本在 Skill 的安装目录里（如 `~/.claude/skills/r-code-cn-blogger/`），不在用户的项目目录里。
+两个路径都写完整并加双引号（兼容含空格的目录）：体检脚本在 Skill 的安装目录里（如 `~/.claude/skills/r-code-cn-blogger/`），不在用户的项目目录里。
 
-它只出报告、不拦截，报告这些项：有效代码行数、最长函数行数，以及自动安装包、`rm(list = ls())`、`setwd()`、命令行参数或 JSON 配置、调用 Python 或 `system()`、写死的哈希值、一行多个语句、超长行。把报告里需要说明的项写进回复，例如"有效代码 280 行；第 12 行有 setwd()，是按你原代码保留的"。
+它只出报告、不拦截，报告这些项：有效代码行数、最长函数行数，以及自动安装包、`rm(list = ls())`、`setwd()`、命令行参数或 JSON/YAML 配置、调用外部程序或 Python、写死的哈希值、`assign()`、`parse(text = )`、一行多个语句、超长行。把报告里需要说明的项写进回复，例如"有效代码 280 行；第 12 行有 setwd()，是按你原代码保留的"。
 
 体检只查得出形式问题，查不出方法对不对。方法是否保真，仍按 SKILL.md 的自检清单逐项核对。

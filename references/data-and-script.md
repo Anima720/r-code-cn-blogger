@@ -349,7 +349,7 @@ write.csv(x, "result.csv")
 不要把上一次运行看到的数字抄进代码，例如 `explained <- c(57.08, 62.22, 44.61)`；换了数据，图照样画得出来，但数字已经是错的。也不要用固定行列序号取值，例如 `cor(df)[14, 1:13]`，列顺序一变就会静默取错。从模型对象里提取，用名字取：
 
 ```r
-explained <- tail(rf_model$rsq, 1) * 100          # 本次模型的解释率（%）
+explained <- tail(rf_model$rsq, 1) * 100          # 本次回归模型的解释率（%）
 cor_with_y <- cor(df[predictor_vars], df[[response_var]])
 ```
 

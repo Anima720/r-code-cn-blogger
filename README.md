@@ -159,6 +159,12 @@ Codex：
 git clone https://github.com/Anima720/r-code-cn-blogger.git ~/.codex/skills/r-code-cn-blogger
 ```
 
+Antigravity（或共用 `.agents/skills` 的工具）：
+
+```bash
+git clone https://github.com/Anima720/r-code-cn-blogger.git ~/.agents/skills/r-code-cn-blogger
+```
+
 其他支持 Agent Skills 的工具，把整个文件夹放进对应的 skills 目录即可。`SKILL.md` 开头的 `name` 和 `description` 是标准字段。
 
 ## 风格来源
@@ -178,7 +184,7 @@ git clone https://github.com/Anima720/r-code-cn-blogger.git ~/.codex/skills/r-co
 - 红皇后学术（v3.0 新增）
 - 小田的生信随笔（v3.0 新增）
 
-**关于证据的说明**：v3.0 只检索到推文标题和摘要。v4.0 读了其中 6 个号共 23 篇推文的全文（推文原件受版权保护，不放进本仓库，`style-sources.md` 末尾只列标题和日期），据此修正了这 6 个号的画像；另 5 个号仍只有标题证据，"地上地下生态学"没有检索到。所有统计规则都以统计学本身为依据。
+**关于证据的说明**：v3.0 只检索到推文标题和摘要。v4.0 读了其中 6 个号共 23 篇推文的全文（推文原件受版权保护，不放进本仓库，`style-sources.md` 末尾只列标题和日期），据此修正了这 6 个号的画像；另 4 个号仍只有标题证据，"地上地下生态学"没有检索到。所有统计规则都以统计学本身为依据。
 
 读全文还有一个意外发现：同一个号 2026 年的推文，代码明显带有 AI 生成的特征（几十个参数的通用函数、遍布输入检查、"以下代码无需修改"）。所以 v4.0 只从推文里吸收讲解方式和统计提醒，代码结构以本 Skill 的交付边界为准。
 
@@ -213,7 +219,7 @@ Skill 会把这种要求视为需要保护的“分析协议”。
 ## v4.0 有什么不同
 
 - **交付边界**（新增 `references/delivery-scope.md`）：默认交付的是用户在 RStudio 里从上往下运行、自己维护的脚本；核验由 AI 在对话里做完并报告，不写进脚本；"可复跑"做轻量版；篇幅软上限约 300 行有效代码，超出先说明、能拆就拆成编号脚本；每次修改报告净增减行数；用户没要的附加分析不加。
-- **交付前体检**（新增 `scripts/check_script.R`）：统计有效代码行数，标出自动装包、`rm(list = ls())`、`setwd()`、命令行参数与 JSON 配置、调用 Python、写死的哈希、一行多语句等写法。只报告，不拦截。
+- **交付前体检**（新增 `scripts/check_script.R`）：统计有效代码行数，标出自动装包、`rm(list = ls())`、`setwd()`、命令行参数与 JSON/YAML 配置、调用外部程序或 Python、写死的哈希、`assign()`、`parse(text = )`、一行多语句等写法。只报告，不拦截。
 - **主文件重排**：合并互相重复的章节（约 650 行合并为约 320 行，字数与 v3 基本持平），规则本身没有删减，腾出的篇幅给了新增的“交付边界”一节。
 - **发现原代码有统计问题时**：先指出、先问要不要修正版，不再默认附送第二套分析。
 - **按推文全文修正风格画像**，并补充一批统计提醒：误差棒要写明来源、不要用同一组变量自己解释自己、间接效应要给区间、中介分析和零模型不要说过头、Meta 分析森林图用置信区间等。
@@ -250,6 +256,7 @@ Skill 会把这种要求视为需要保护的“分析协议”。
 | Claude Sonnet 5.5（Anthropic） | Claude Code 子代理 | 逐篇摘录推文证据卡；测试题执行者之一 |
 | GPT-6.1 Sol（OpenAI） | pi | 独立出一份更新方案供合稿比对；测试题执行者之一 |
 | Gemini 4 Neon（Google） | Antigravity | 推文图片逐页转写；测试题盲评；最终改动的盲审 |
+| Gemini 4 Carbon（Google） | Antigravity | 接手收尾：体检脚本语法树重构与实测核验、v4.0 发布与多端同步 |
 
 ## License
 

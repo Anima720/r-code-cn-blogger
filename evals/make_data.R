@@ -24,7 +24,7 @@ dimnames(func) <- list(samples, sprintf("Func%02d", 1:25))
 func_rows <- sample(samples)
 func_rows[func_rows == "S08"] <- "S07"
 genus_out <- data.frame(Sample = samples, genus, check.names = FALSE)
-func_out <- data.frame(Sample = func_rows, func[func_rows, ], check.names = FALSE)
+func_out <- data.frame(Sample = func_rows, func[func_rows, ], row.names = NULL, check.names = FALSE)
 write.csv(genus_out, "data/case2_genus.csv", row.names = FALSE)
 write.csv(func_out, "data/case2_function.csv", row.names = FALSE)
 

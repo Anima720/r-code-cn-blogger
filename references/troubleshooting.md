@@ -78,7 +78,7 @@ sapply(df, function(x) sum(is.infinite(x)))
 ```r
 fit_one <- function(var) {
   tryCatch(
-    lm(as.formula(paste(var, "~ Treatment")), data = df),
+    lm(reformulate("Treatment", response = as.name(var)), data = df),
     error = function(e) {
       message("变量 ", var, " 拟合失败：", conditionMessage(e))
       NULL
