@@ -1,0 +1,13 @@
+interface:
+  display_name: r code cn blogger
+  short_description: '为中文科研用户生成、修改、复现或排查 R 代码：生态学、农学与土壤、微生物生态、生物统计和科研绘图。
+    教程式、可运行、会解释、会提醒，保护原有分析逻辑，不擅自改统计方法，脚本短而好维护。'
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
