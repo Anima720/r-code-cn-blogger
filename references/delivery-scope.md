@@ -62,7 +62,7 @@ writeLines(
 
 - **软上限约 300 行有效代码**（不计空行和纯注释行）。这是"停下来先说明"的触发线，不是质量标准。参照：中文科研公众号的完整教程，可见代码多在 100–300 行。
 - 不计注释，是为了不让 AI 为了达标先删注释。
-- **动笔前先估算**：用户要的分析多时，先估计大约多少行。回复里写一句"约 N 行有效代码"，逼自己给出一个数，才会注意到超没超。
+- **动笔前先估算**：用户要的分析多时，先估计大约多少行，写成"预计约 N 行"，逼自己给出一个数，才会注意到超没超。代码写完后再按实际代码数一遍，写"约 N 行有效代码"。
 - **超过之前**，先在回复里列出多出来的每一块做什么、为什么省不掉，用户同意后再写。用户已经让你开始写、而你还没说明过篇幅时，按拆分方案写，并在开头说明拆成了哪几份。
 - **能按阶段自然拆开的**，拆成按编号运行的几个脚本，例如 `01_整理数据.R`、`02_RDA.R`、`03_作图.R`。每份开头写明读哪个文件、写出哪个文件；阶段之间用保存的 csv/rds 衔接，不依赖上一份留在环境里的对象。
 - **不许规避上限**：不用分号把多个语句拼成一行；不把代码藏进字符串、`eval(parse())` 或额外 `source()` 的文件；不为了凑函数长度拆出一堆只调用一次的小函数。
@@ -84,12 +84,18 @@ writeLines(
 写法要短，放在风险点旁边：
 
 ```r
-# 注意：两个表必须是同一批样本；这里按样本名对齐，而不是假定行顺序相同
-common_samples <- intersect(rownames(spe), rownames(env))
-stopifnot(length(common_samples) > 0, !anyDuplicated(rownames(spe)))
-spe <- spe[common_samples, ]
-env <- env[common_samples, ]
+# 注意：两个表必须是同一批样本；按样本名对齐，而不是假定行顺序相同
+stopifnot(!anyDuplicated(rownames(spe)), !anyDuplicated(rownames(env)))
+only_in_spe <- setdiff(rownames(spe), rownames(env))
+only_in_env <- setdiff(rownames(env), rownames(spe))
+if (length(only_in_spe) > 0 || length(only_in_env) > 0) {
+  stop("两个表的样本不一致。只在群落表：", paste(only_in_spe, collapse = ", "),
+       "；只在环境表：", paste(only_in_env, collapse = ", "))
+}
+env <- env[rownames(spe), , drop = FALSE]   # 按群落表的样本顺序排列环境表
 ```
+
+样本对不上时停下并列出差异，由用户决定怎么处理（补数据，或明确同意只用共同样本），不要静默取交集。
 
 失败时要报出真实原因。不要用 0、1、`NA` 或空表冒充结果（例如取不到误差就把 SD 填成 0，取不到 P 值就填成 1）。
 
@@ -118,8 +124,10 @@ env <- env[common_samples, ]
 能运行 R 时，交付前对生成或修改后的脚本跑一遍体检：
 
 ```
-Rscript scripts/check_script.R 你的脚本.R
+Rscript <本 Skill 目录>/scripts/check_script.R <要检查的脚本>
 ```
+
+两个路径都写完整：体检脚本在 Skill 的安装目录里（如 `~/.claude/skills/r-code-cn-blogger/`），不在用户的项目目录里。
 
 它只出报告、不拦截，报告这些项：有效代码行数、最长函数行数，以及自动安装包、`rm(list = ls())`、`setwd()`、命令行参数或 JSON 配置、调用 Python 或 `system()`、写死的哈希值、一行多个语句、超长行。把报告里需要说明的项写进回复，例如"有效代码 280 行；第 12 行有 setwd()，是按你原代码保留的"。
 
